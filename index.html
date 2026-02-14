@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruangku – Ruang Aman untuk Pulih</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+  :root {
+    --mint:       #a8d5c2;
+    --mint-light: #e8f5f0;
+    --mint-dark:  #5cb89b;
+    --sky:        #b3d4e8;
+    --sky-light:  #eaf4fb;
+    --sky-dark:   #5a9dbf;
+    --cream:      #fdf8f2;
+    --sand:       #f5ede0;
+    --sage:       #c8d8b0;
+    --blush:      #f2d6d0;
+    --text-main:  #2d3a35;
+    --text-muted: #7a9088;
+    --text-soft:  #a8b8b2;
+    --white:      #ffffff;
+    --card-bg:    rgba(255,255,255,0.85);
+    --shadow-soft: 0 8px 32px rgba(90,157,191,0.12);
+    --shadow-card: 0 4px 24px rgba(45,58,53,0.08);
+    --radius-xl:  24px;
+    --radius-lg:  16px;
+    --radius-md:  12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── LOADING SCREEN ──────────────────────────────────── */
+  #loading-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(135deg, #e8f5f0 0%, #eaf4fb 50%, #fdf8f2 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 24px; transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  #loading-screen.hidden { opacity: 0; visibility: hidden; }
+
+  .loading-logo {
+    display: flex; align-items: center; gap: 12px;
+    animation: logoFloat 2s ease-in-out infinite;
+  }
+  .loading-logo-icon {
+    width: 64px; height: 64px; border-radius: 20px;
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: white;
+    box-shadow: 0 8px 32px rgba(90,157,191,0.3);
+  }
+  .loading-logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .loading-bar-wrap {
+    width: 200px; height: 6px; background: rgba(168,213,194,0.3); border-radius: 99px; overflow: hidden;
+  }
+  .loading-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mint-dark), var(--sky-dark));
+    border-radius: 99px;
+    animation: loadBar 1.8s ease-in-out forwards;
+  }
+  .loading-tagline {
+    font-size: 0.95rem; color: var(--text-muted);
+    animation: fadeInUp 1s ease 0.5s both;
+  }
+
+  @keyframes loadBar { 0%{width:0} 70%{width:80%} 100%{width:100%} }
+  @keyframes logoFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ─── PAGES ────────────────────────────────────────────── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ─── NAVBAR ─────────────────────────────────────────── */
+  .navbar-ruangku {
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(168,213,194,0.25);
+    padding: 14px 0;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 16px rgba(90,157,191,0.08);
+  }
+  .navbar-brand-custom {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none;
+  }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: white;
+    box-shadow: 0 4px 12px rgba(90,157,191,0.25);
+    transition: transform 0.2s;
+  }
+  .brand-icon:hover { transform: scale(1.08) rotate(-5deg); }
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .nav-link-custom {
+    color: var(--text-muted) !important;
+    font-weight: 500; font-size: 0.92rem;
+    padding: 6px 14px !important; border-radius: 8px;
+    transition: all 0.2s; text-decoration: none;
+  }
+  .nav-link-custom:hover, .nav-link-custom.active {
+    color: var(--mint-dark) !important;
+    background: var(--mint-light);
+  }
+  .btn-logout {
+    background: transparent; border: 1.5px solid var(--blush);
+    color: #c06060; border-radius: 8px; padding: 5px 14px;
+    font-size: 0.88rem; font-weight: 500; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-logout:hover { background: var(--blush); }
+
+  /* ─── AUTH PAGES ──────────────────────────────────────── */
+  .auth-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #e8f5f0 0%, #eaf4fb 55%, #fdf8f2 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    position: relative; overflow: hidden;
+  }
+  .auth-bg-blob {
+    position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.35;
+  }
+  .auth-bg-blob.b1 { width:380px; height:380px; background:var(--mint); top:-80px; left:-80px; }
+  .auth-bg-blob.b2 { width:280px; height:280px; background:var(--sky); bottom:-60px; right:-40px; }
+  .auth-bg-blob.b3 { width:200px; height:200px; background:var(--sage); top:40%; left:60%; }
+
+  .auth-card {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    padding: 40px 36px;
+    width: 100%; max-width: 440px;
+    box-shadow: var(--shadow-soft);
+    position: relative; z-index: 1;
+    animation: fadeInUp 0.5s ease;
+  }
+  .auth-header { text-align: center; margin-bottom: 32px; }
+  .auth-logo {
+    width: 64px; height: 64px; border-radius: 20px;
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: white; margin: 0 auto 16px;
+    box-shadow: 0 8px 24px rgba(90,157,191,0.25);
+  }
+  .auth-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+  .auth-sub { color: var(--text-muted); font-size: 0.9rem; }
+
+  .form-label-custom {
+    font-weight: 500; font-size: 0.88rem;
+    color: var(--text-main); margin-bottom: 6px;
+  }
+  .form-control-custom {
+    border: 1.5px solid rgba(168,213,194,0.4);
+    border-radius: var(--radius-md); padding: 12px 16px;
+    font-size: 0.93rem; font-family: 'DM Sans', sans-serif;
+    background: var(--cream); color: var(--text-main);
+    transition: all 0.2s; width: 100%;
+  }
+  .form-control-custom:focus {
+    outline: none;
+    border-color: var(--mint-dark);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(92,184,155,0.12);
+  }
+  .input-icon-wrap { position: relative; }
+  .input-icon {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text-soft); font-size: 1rem; cursor: pointer;
+  }
+
+  .btn-primary-custom {
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    border: none; color: white; border-radius: var(--radius-md);
+    padding: 13px 24px; font-size: 0.95rem; font-weight: 600;
+    width: 100%; cursor: pointer; transition: all 0.25s;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 4px 16px rgba(90,157,191,0.25);
+  }
+  .btn-primary-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(90,157,191,0.35);
+    filter: brightness(1.05);
+  }
+  .btn-primary-custom:active { transform: translateY(0); }
+
+  .divider-text {
+    text-align: center; color: var(--text-soft);
+    font-size: 0.82rem; margin: 16px 0;
+    position: relative;
+  }
+  .divider-text::before, .divider-text::after {
+    content:''; position:absolute; top:50%; width:40%; height:1px;
+    background:rgba(168,213,194,0.35);
+  }
+  .divider-text::before { left:0; }
+  .divider-text::after { right:0; }
+
+  .auth-switch { text-align:center; font-size:0.88rem; color:var(--text-muted); margin-top:20px; }
+  .auth-switch a { color:var(--mint-dark); font-weight:600; text-decoration:none; }
+  .auth-switch a:hover { text-decoration:underline; }
+
+  .error-msg {
+    background: #fff5f5; border: 1px solid #fecaca;
+    color: #b91c1c; border-radius: 10px;
+    padding: 10px 14px; font-size: 0.85rem; margin-top: 8px; display: none;
+  }
+  .error-msg.show { display: block; animation: fadeInUp 0.3s ease; }
+  .success-msg {
+    background: var(--mint-light); border: 1px solid var(--mint);
+    color: #2d6b58; border-radius: 10px;
+    padding: 10px 14px; font-size: 0.85rem; margin-top: 8px; display: none;
+  }
+  .success-msg.show { display: block; }
+
+  /* ─── HERO SECTION ────────────────────────────────────── */
+  .hero-section {
+    background: linear-gradient(135deg, #e8f5f0 0%, #eaf4fb 60%, #fdf8f2 100%);
+    padding: 80px 0 60px;
+    position: relative; overflow: hidden;
+  }
+  .hero-blob {
+    position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none;
+  }
+  .hero-blob.h1 { width:500px;height:500px;background:rgba(168,213,194,0.25);top:-100px;right:-100px; }
+  .hero-blob.h2 { width:350px;height:350px;background:rgba(179,212,232,0.25);bottom:-80px;left:-60px; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.9); border: 1px solid var(--mint);
+    border-radius: 99px; padding: 6px 16px;
+    font-size: 0.82rem; color: var(--mint-dark); font-weight: 500;
+    margin-bottom: 24px; box-shadow: 0 2px 12px rgba(92,184,155,0.12);
+    animation: fadeInUp 0.6s ease;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700; line-height: 1.25;
+    color: var(--text-main); margin-bottom: 20px;
+    animation: fadeInUp 0.7s ease 0.1s both;
+  }
+  .hero-title span {
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-desc {
+    font-size: 1.08rem; color: var(--text-muted); line-height: 1.7;
+    max-width: 520px; margin-bottom: 36px;
+    animation: fadeInUp 0.7s ease 0.2s both;
+  }
+  .hero-btns { animation: fadeInUp 0.7s ease 0.3s both; display:flex; gap:14px; flex-wrap:wrap; }
+  .btn-hero-main {
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    color: white; border: none; border-radius: var(--radius-md);
+    padding: 14px 28px; font-size: 0.97rem; font-weight: 600;
+    cursor: pointer; transition: all 0.25s; font-family: 'DM Sans',sans-serif;
+    box-shadow: 0 6px 20px rgba(90,157,191,0.3);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-hero-main:hover { transform:translateY(-3px); box-shadow:0 10px 28px rgba(90,157,191,0.4); }
+  .btn-hero-outline {
+    background: white; color: var(--mint-dark);
+    border: 1.5px solid var(--mint); border-radius: var(--radius-md);
+    padding: 13px 28px; font-size: 0.97rem; font-weight: 600;
+    cursor: pointer; transition: all 0.25s; font-family: 'DM Sans',sans-serif;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-hero-outline:hover { background: var(--mint-light); transform:translateY(-3px); }
+
+  .hero-visual {
+    animation: fadeInUp 0.7s ease 0.4s both;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .hero-card-visual {
+    background: white; border-radius: var(--radius-xl);
+    padding: 28px; width: 300px;
+    box-shadow: var(--shadow-soft);
+    position: relative;
+  }
+  .hero-card-visual::before {
+    content: ''; position: absolute; inset: -1px;
+    background: linear-gradient(135deg, var(--mint), var(--sky));
+    border-radius: var(--radius-xl); z-index: -1; opacity: 0.4;
+  }
+  .mood-row {
+    display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;
+  }
+  .mood-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer;
+  }
+  .mood-emoji {
+    font-size: 2rem;
+    width: 52px; height: 52px;
+    background: var(--cream); border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; border: 2px solid transparent;
+  }
+  .mood-emoji:hover, .mood-emoji.active {
+    background: var(--mint-light);
+    border-color: var(--mint);
+    transform: scale(1.1);
+  }
+  .mood-label { font-size: 0.68rem; color: var(--text-muted); font-weight: 500; }
+
+  .quote-card-mini {
+    background: var(--mint-light); border-radius: var(--radius-md);
+    padding: 14px; text-align: center;
+  }
+  .quote-card-mini p { font-size: 0.82rem; color: var(--text-main); font-style: italic; line-height: 1.5; }
+
+  /* ─── SECTION STYLES ──────────────────────────────────── */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 700; color: var(--text-main); margin-bottom: 10px;
+  }
+  .section-sub { color: var(--text-muted); font-size: 0.97rem; line-height: 1.65; margin-bottom: 40px; }
+  .section-badge {
+    display: inline-block;
+    background: var(--mint-light); color: var(--mint-dark);
+    border-radius: 99px; padding: 4px 14px;
+    font-size: 0.78rem; font-weight: 600;
+    margin-bottom: 12px; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+
+  /* ─── FEATURE CARDS ────────────────────────────────────── */
+  .feature-card {
+    background: var(--card-bg); border-radius: var(--radius-xl);
+    padding: 28px 24px; height: 100%;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(168,213,194,0.2);
+    transition: all 0.3s; cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, var(--mint-dark), var(--sky-dark));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 48px rgba(90,157,191,0.15);
+    border-color: rgba(168,213,194,0.5);
+  }
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    width: 52px; height: 52px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 18px;
+  }
+  .icon-mint { background: var(--mint-light); color: var(--mint-dark); }
+  .icon-sky  { background: var(--sky-light);  color: var(--sky-dark);  }
+  .icon-sage { background: rgba(200,216,176,0.35); color: #5a7a40; }
+  .icon-blush{ background: rgba(242,214,208,0.5); color: #b05858; }
+
+  .feature-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
+  .feature-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* ─── PREMIUM SECTION ─────────────────────────────────── */
+  .premium-section {
+    background: linear-gradient(135deg, #1e3a30 0%, #1a2e40 100%);
+    padding: 80px 0;
+    position: relative; overflow: hidden;
+  }
+  .premium-section::before {
+    content:''; position:absolute; inset:0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .premium-card {
+    background: rgba(255,255,255,0.07); border-radius: var(--radius-xl);
+    padding: 28px 24px; border: 1px solid rgba(168,213,194,0.2);
+    transition: all 0.3s; backdrop-filter: blur(4px);
+    cursor: default;
+  }
+  .premium-card:hover {
+    background: rgba(255,255,255,0.12);
+    transform: translateY(-4px);
+    border-color: rgba(168,213,194,0.4);
+  }
+  .premium-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: rgba(168,213,194,0.15); color: var(--mint);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 16px;
+  }
+  .premium-title { font-weight: 700; color: white; font-size: 1rem; margin-bottom: 8px; }
+  .premium-desc { font-size: 0.86rem; color: rgba(255,255,255,0.55); line-height: 1.6; }
+  .premium-badge-crown {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,215,100,0.15); border: 1px solid rgba(255,215,100,0.3);
+    color: #f0c040; border-radius: 99px; padding: 4px 14px;
+    font-size: 0.78rem; font-weight: 600; margin-bottom: 14px; letter-spacing: 0.05em;
+  }
+
+  /* ─── CURHAT SECTION ──────────────────────────────────── */
+  .curhat-section { padding: 80px 0; background: var(--sand); }
+  .curhat-card {
+    background: white; border-radius: var(--radius-xl);
+    padding: 36px; box-shadow: var(--shadow-soft);
+    border: 1px solid rgba(168,213,194,0.2);
+  }
+  .curhat-textarea {
+    width: 100%; min-height: 180px;
+    border: 1.5px solid rgba(168,213,194,0.4);
+    border-radius: var(--radius-lg); padding: 18px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.97rem;
+    color: var(--text-main); background: var(--cream);
+    resize: vertical; line-height: 1.7; transition: all 0.2s;
+  }
+  .curhat-textarea:focus {
+    outline: none; border-color: var(--mint-dark);
+    background: white; box-shadow: 0 0 0 3px rgba(92,184,155,0.12);
+  }
+  .curhat-textarea::placeholder { color: var(--text-soft); }
+
+  .char-count { font-size: 0.78rem; color: var(--text-soft); text-align: right; margin-top: 6px; }
+  .curhat-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+  .btn-kirim {
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    color: white; border: none; border-radius: var(--radius-md);
+    padding: 12px 28px; font-weight: 600; font-size: 0.93rem;
+    cursor: pointer; transition: all 0.25s; font-family: 'DM Sans',sans-serif;
+    box-shadow: 0 4px 16px rgba(90,157,191,0.25);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-kirim:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(90,157,191,0.35); }
+  .btn-reset-curhat {
+    background: transparent; border: 1.5px solid rgba(168,213,194,0.5);
+    color: var(--text-muted); border-radius: var(--radius-md);
+    padding: 11px 20px; font-size: 0.9rem; cursor: pointer;
+    font-family: 'DM Sans',sans-serif; transition: all 0.2s;
+  }
+  .btn-reset-curhat:hover { background: var(--mint-light); border-color: var(--mint); color: var(--mint-dark); }
+
+  .curhat-success {
+    background: var(--mint-light); border: 1px solid var(--mint);
+    border-radius: var(--radius-lg); padding: 20px 24px;
+    text-align: center; display: none; margin-top: 20px;
+    animation: fadeInUp 0.4s ease;
+  }
+  .curhat-success.show { display: block; }
+  .curhat-success .success-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .curhat-success h5 { font-weight: 700; color: var(--mint-dark); margin-bottom: 6px; }
+  .curhat-success p { font-size: 0.88rem; color: var(--text-muted); }
+
+  .mood-select-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mood-btn {
+    background: var(--cream); border: 1.5px solid rgba(168,213,194,0.3);
+    border-radius: 12px; padding: 8px 14px;
+    font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .mood-btn.selected, .mood-btn:hover {
+    background: var(--mint-light); border-color: var(--mint); color: var(--mint-dark);
+  }
+
+  /* ─── RELAKSASI ────────────────────────────────────────── */
+  .relax-section { padding: 80px 0; background: var(--cream); }
+  .breathing-card {
+    background: linear-gradient(135deg, #1e3a30, #1a2e40);
+    border-radius: var(--radius-xl); padding: 48px 36px;
+    text-align: center; color: white; position: relative; overflow: hidden;
+  }
+  .breathing-circle-wrap {
+    position: relative; width: 160px; height: 160px;
+    margin: 0 auto 24px;
+  }
+  .breathing-circle {
+    width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(168,213,194,0.3), rgba(92,184,155,0.15));
+    border: 2px solid rgba(168,213,194,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; cursor: pointer;
+    transition: all 0.8s ease;
+    box-shadow: 0 0 0 0 rgba(168,213,194,0.3);
+  }
+  .breathing-circle.inhale {
+    animation: breatheIn 4s ease-in-out forwards;
+  }
+  .breathing-circle.hold {
+    animation: breatheHold 4s ease-in-out forwards;
+  }
+  .breathing-circle.exhale {
+    animation: breatheOut 6s ease-in-out forwards;
+  }
+  @keyframes breatheIn {
+    0%{transform:scale(1);box-shadow:0 0 0 0 rgba(168,213,194,0.3)}
+    100%{transform:scale(1.4);box-shadow:0 0 0 30px rgba(168,213,194,0)}
+  }
+  @keyframes breatheHold {
+    0%,100%{transform:scale(1.4)}
+  }
+  @keyframes breatheOut {
+    0%{transform:scale(1.4)}
+    100%{transform:scale(1);box-shadow:0 0 0 0 rgba(168,213,194,0)}
+  }
+  .breath-instruction {
+    font-size: 1.3rem; font-weight: 600; color: var(--mint);
+    margin-bottom: 8px; min-height: 2rem;
+  }
+  .breath-counter { font-size: 3rem; font-weight: 700; color: white; line-height: 1; margin-bottom: 4px; }
+  .breath-phase { font-size: 0.88rem; color: rgba(255,255,255,0.5); margin-bottom: 24px; }
+  .btn-breath-start {
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    color: white; border: none; border-radius: var(--radius-md);
+    padding: 14px 32px; font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: all 0.25s; font-family: 'DM Sans',sans-serif;
+  }
+  .btn-breath-start:hover { transform:translateY(-2px); filter:brightness(1.1); }
+
+  /* ─── ARTIKEL ──────────────────────────────────────────── */
+  .artikel-section { padding: 80px 0; background: var(--sky-light); }
+  .artikel-card {
+    background: white; border-radius: var(--radius-xl);
+    overflow: hidden; box-shadow: var(--shadow-card);
+    transition: all 0.3s; cursor: pointer;
+    border: 1px solid rgba(179,212,232,0.25);
+    height: 100%;
+  }
+  .artikel-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(90,157,191,0.15); }
+  .artikel-img {
+    width: 100%; height: 180px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+  }
+  .artikel-img.bg1 { background: linear-gradient(135deg, var(--mint-light), #c8f0e4); }
+  .artikel-img.bg2 { background: linear-gradient(135deg, var(--sky-light), #c0e4f8); }
+  .artikel-img.bg3 { background: linear-gradient(135deg, var(--sand), #f5e4cc); }
+  .artikel-img.bg4 { background: linear-gradient(135deg, rgba(242,214,208,0.5), #f8d8d0); }
+  .artikel-body { padding: 20px; }
+  .artikel-tag {
+    background: var(--mint-light); color: var(--mint-dark);
+    border-radius: 99px; padding: 3px 10px;
+    font-size: 0.72rem; font-weight: 600; display: inline-block; margin-bottom: 10px;
+  }
+  .artikel-title { font-weight: 700; font-size: 0.97rem; margin-bottom: 8px; line-height: 1.45; }
+  .artikel-excerpt { font-size: 0.83rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* ─── QUOTE SECTION ───────────────────────────────────── */
+  .quote-section { padding: 60px 0; background: white; }
+  .quote-big-card {
+    background: linear-gradient(135deg, var(--mint-light), var(--sky-light));
+    border-radius: var(--radius-xl); padding: 48px 40px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .quote-mark { font-size: 5rem; color: var(--mint); opacity: 0.3; line-height: 0.8; font-family: Georgia, serif; }
+  .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    color: var(--text-main); line-height: 1.65; margin: 16px 0;
+    font-style: italic;
+  }
+  .quote-author { font-size: 0.88rem; color: var(--text-muted); font-weight: 500; }
+  .btn-next-quote {
+    background: white; border: 1.5px solid var(--mint);
+    color: var(--mint-dark); border-radius: 99px;
+    padding: 8px 22px; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; margin-top: 24px; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-next-quote:hover { background: var(--mint); color: white; }
+
+  /* ─── JURNAL (PREMIUM) ────────────────────────────────── */
+  .jurnal-section { padding: 80px 0; background: var(--cream); }
+  .jurnal-list-item {
+    background: white; border-radius: var(--radius-lg);
+    padding: 18px 20px; margin-bottom: 14px;
+    border: 1px solid rgba(168,213,194,0.2);
+    box-shadow: var(--shadow-card);
+    transition: all 0.2s; cursor: default;
+  }
+  .jurnal-list-item:hover { border-color: var(--mint); box-shadow: 0 4px 20px rgba(92,184,155,0.12); }
+  .jurnal-date { font-size: 0.78rem; color: var(--text-soft); margin-bottom: 6px; }
+  .jurnal-preview { font-size: 0.9rem; color: var(--text-main); line-height: 1.5; }
+  .jurnal-mood-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--mint-light); color: var(--mint-dark);
+    border-radius: 99px; padding: 3px 10px;
+    font-size: 0.75rem; font-weight: 500; margin-top: 8px;
+  }
+
+  /* ─── MOOD TRACKER ──────────────────────────────────────  */
+  .mood-tracker-section { padding: 80px 0; background: var(--sand); }
+  .mood-history {
+    background: white; border-radius: var(--radius-xl);
+    padding: 28px; box-shadow: var(--shadow-card);
+  }
+  .mood-history-row {
+    display: grid; grid-template-columns: repeat(7,1fr); gap: 10px;
+    margin-bottom: 24px;
+  }
+  .mood-day {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .mood-day-label { font-size: 0.68rem; color: var(--text-soft); }
+  .mood-day-emoji {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--cream); border: 1.5px solid rgba(168,213,194,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+  }
+
+  /* ─── PROFILE ─────────────────────────────────────────── */
+  .profile-section { padding: 80px 0; background: var(--cream); }
+  .profile-card {
+    background: white; border-radius: var(--radius-xl);
+    padding: 40px; box-shadow: var(--shadow-soft);
+    border: 1px solid rgba(168,213,194,0.2);
+  }
+  .profile-avatar {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; color: white; margin: 0 auto 16px;
+    box-shadow: 0 8px 24px rgba(90,157,191,0.3);
+  }
+  .profile-name-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700; text-align: center; margin-bottom: 4px;
+  }
+  .profile-email-display { color: var(--text-muted); font-size: 0.9rem; text-align: center; margin-bottom: 28px; }
+  .profile-stat {
+    background: var(--cream); border-radius: var(--radius-md);
+    padding: 16px; text-align: center;
+  }
+  .profile-stat-num { font-size: 1.8rem; font-weight: 700; color: var(--mint-dark); }
+  .profile-stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+  .profile-section-title {
+    font-weight: 600; font-size: 0.95rem; color: var(--text-main);
+    margin-bottom: 14px; padding-bottom: 10px;
+    border-bottom: 1px solid rgba(168,213,194,0.2);
+  }
+
+  /* ─── TENTANG ─────────────────────────────────────────── */
+  .tentang-section { padding: 80px 0; background: white; }
+  .team-card {
+    background: var(--cream); border-radius: var(--radius-xl);
+    padding: 28px 20px; text-align: center;
+    border: 1px solid rgba(168,213,194,0.2);
+    transition: all 0.3s;
+  }
+  .team-card:hover { transform:translateY(-4px); box-shadow: var(--shadow-card); }
+  .team-avatar {
+    width: 70px; height: 70px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 14px;
+  }
+
+  /* ─── FOOTER ──────────────────────────────────────────── */
+  .footer-ruangku {
+    background: linear-gradient(135deg, #1e3a30, #1a2e40);
+    padding: 60px 0 30px;
+    color: rgba(255,255,255,0.7);
+  }
+  .footer-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .footer-brand-icon {
+    width: 42px; height: 42px; border-radius: 13px;
+    background: rgba(168,213,194,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .footer-brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 700; color: white;
+  }
+  .footer-desc { font-size: 0.88rem; line-height: 1.7; max-width: 280px; }
+  .footer-heading { color: white; font-weight: 600; font-size: 0.92rem; margin-bottom: 14px; }
+  .footer-links { list-style: none; padding: 0; }
+  .footer-links li { margin-bottom: 8px; }
+  .footer-links a { color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.86rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--mint); }
+  .footer-divider { border-color: rgba(255,255,255,0.1); margin: 32px 0 20px; }
+  .footer-bottom { font-size: 0.82rem; color: rgba(255,255,255,0.35); text-align: center; }
+  .footer-heart { color: var(--mint); }
+
+  /* ─── TOAST ───────────────────────────────────────────── */
+  .toast-container-custom {
+    position: fixed; bottom: 24px; right: 24px; z-index: 9998;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .toast-custom {
+    background: white; border-radius: var(--radius-lg);
+    padding: 14px 18px; min-width: 260px; max-width: 340px;
+    box-shadow: 0 8px 32px rgba(45,58,53,0.15);
+    border-left: 4px solid var(--mint-dark);
+    display: flex; align-items: center; gap: 12px;
+    animation: slideInRight 0.4s ease;
+    font-size: 0.9rem;
+  }
+  .toast-custom.error { border-left-color: #ef4444; }
+  .toast-custom.warning { border-left-color: #f59e0b; }
+  @keyframes slideInRight { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+  @keyframes slideOutRight { from{transform:translateX(0);opacity:1} to{transform:translateX(100%);opacity:0} }
+
+  /* ─── MODAL ───────────────────────────────────────────── */
+  .modal-custom {
+    position: fixed; inset: 0; z-index: 5000;
+    background: rgba(30,58,48,0.5); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    opacity: 0; visibility: hidden; transition: all 0.3s;
+  }
+  .modal-custom.show { opacity: 1; visibility: visible; }
+  .modal-box {
+    background: white; border-radius: var(--radius-xl);
+    padding: 40px 36px; max-width: 480px; width: 100%;
+    box-shadow: 0 24px 64px rgba(30,58,48,0.2);
+    transform: scale(0.9) translateY(20px);
+    transition: all 0.3s;
+  }
+  .modal-custom.show .modal-box { transform: scale(1) translateY(0); }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--cream); border: none; border-radius: 99px;
+    width: 32px; height: 32px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted); transition: all 0.2s;
+  }
+  .modal-close:hover { background: var(--mint-light); color: var(--mint-dark); }
+
+  /* ─── MISC ─────────────────────────────────────────────── */
+  .empty-state {
+    text-align: center; padding: 48px 24px; color: var(--text-muted);
+  }
+  .empty-state-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+  .empty-state-msg { font-size: 0.95rem; line-height: 1.65; }
+
+  .locked-overlay {
+    background: rgba(255,255,255,0.9); backdrop-filter: blur(4px);
+    border-radius: var(--radius-lg); padding: 32px; text-align: center;
+  }
+  .locked-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .locked-msg { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6; }
+
+  .ribbon-premium {
+    position: absolute; top: 0; right: 0;
+    background: linear-gradient(135deg, #f0c040, #e8a020);
+    color: #6b4000; font-size: 0.68rem; font-weight: 700;
+    padding: 4px 12px; border-radius: 0 var(--radius-xl) 0 var(--radius-lg);
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── SCROLL REVEAL ─────────────────────────────────────  */
+  .reveal { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+  .reveal.revealed { opacity: 1; transform: translateY(0); }
+
+  /* ─── UTILITY ────────────────────────────────────────────  */
+  .text-gradient {
+    background: linear-gradient(135deg, var(--mint-dark), var(--sky-dark));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .gap-custom { gap: 20px; }
+
+  @media (max-width: 768px) {
+    .hero-section { padding: 60px 0 40px; }
+    .auth-card { padding: 32px 24px; }
+    .curhat-card { padding: 24px; }
+    .breathing-card { padding: 36px 20px; }
+    .quote-big-card { padding: 32px 24px; }
+    .profile-card { padding: 28px 20px; }
+    .hero-visual { margin-top: 40px; }
+    .hero-card-visual { width: 100%; max-width: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- LOADING SCREEN                                              -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="loading-screen">
+  <div class="loading-logo">
+    <div class="loading-logo-icon">🌿</div>
+    <div class="loading-logo-text">Ruangku</div>
+  </div>
+  <div class="loading-bar-wrap">
+    <div class="loading-bar"></div>
+  </div>
+  <div class="loading-tagline">Ruang aman untuk pulih ✨</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TOAST CONTAINER                                             -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="toast-container-custom" id="toastContainer"></div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- PAGE: LOGIN                                                 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="page-login" class="page">
+  <div class="auth-page">
+    <div class="auth-bg-blob b1"></div>
+    <div class="auth-bg-blob b2"></div>
+    <div class="auth-bg-blob b3"></div>
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">🌿</div>
+        <div class="auth-title">Ruangku</div>
+        <div class="auth-sub">Selamat datang kembali 💚</div>
+      </div>
+      <div id="login-error" class="error-msg"></div>
+      <div class="mb-3">
+        <label class="form-label-custom">Email</label>
+        <div class="input-icon-wrap">
+          <input type="email" id="login-email" class="form-control-custom" placeholder="nama@email.com">
+          <span class="input-icon"><i class="bi bi-envelope"></i></span>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label-custom">Password</label>
+        <div class="input-icon-wrap">
+          <input type="password" id="login-password" class="form-control-custom" placeholder="••••••••">
+          <span class="input-icon" onclick="togglePass('login-password',this)"><i class="bi bi-eye"></i></span>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--text-muted);cursor:pointer">
+          <input type="checkbox" id="login-remember" style="accent-color:var(--mint-dark)"> Ingat saya
+        </label>
+        <a href="#" style="font-size:0.83rem;color:var(--mint-dark);text-decoration:none">Lupa password?</a>
+      </div>
+      <button class="btn-primary-custom" onclick="doLogin()">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
+      </button>
+      <div class="divider-text">atau</div>
+      <button class="btn-hero-outline w-100" onclick="doGuestMode()" style="justify-content:center">
+        <i class="bi bi-person"></i> Lanjut sebagai Tamu
+      </button>
+      <div class="auth-switch">
+        Belum punya akun? <a href="#" onclick="showPage('page-register')">Daftar sekarang</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- PAGE: REGISTER                                              -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="page-register" class="page">
+  <div class="auth-page">
+    <div class="auth-bg-blob b1"></div>
+    <div class="auth-bg-blob b2"></div>
+    <div class="auth-bg-blob b3"></div>
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">🌱</div>
+        <div class="auth-title">Bergabung</div>
+        <div class="auth-sub">Buat ruang amanmu sendiri 🌿</div>
+      </div>
+      <div id="register-error" class="error-msg"></div>
+      <div id="register-success" class="success-msg"></div>
+      <div class="mb-3">
+        <label class="form-label-custom">Nama Lengkap</label>
+        <div class="input-icon-wrap">
+          <input type="text" id="reg-nama" class="form-control-custom" placeholder="Nama kamu">
+          <span class="input-icon"><i class="bi bi-person"></i></span>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label-custom">Email</label>
+        <div class="input-icon-wrap">
+          <input type="email" id="reg-email" class="form-control-custom" placeholder="nama@email.com">
+          <span class="input-icon"><i class="bi bi-envelope"></i></span>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label-custom">Password <small style="color:var(--text-soft)">(min. 6 karakter)</small></label>
+        <div class="input-icon-wrap">
+          <input type="password" id="reg-password" class="form-control-custom" placeholder="••••••••">
+          <span class="input-icon" onclick="togglePass('reg-password',this)"><i class="bi bi-eye"></i></span>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label-custom">Konfirmasi Password</label>
+        <div class="input-icon-wrap">
+          <input type="password" id="reg-confirm" class="form-control-custom" placeholder="••••••••">
+          <span class="input-icon"><i class="bi bi-shield-check"></i></span>
+        </div>
+      </div>
+      <button class="btn-primary-custom" onclick="doRegister()">
+        <i class="bi bi-person-plus me-2"></i>Daftar Sekarang
+      </button>
+      <div class="auth-switch">
+        Sudah punya akun? <a href="#" onclick="showPage('page-login')">Masuk</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- PAGE: MAIN APP                                              -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="page-app" class="page">
+
+  <!-- NAVBAR -->
+  <nav class="navbar-ruangku">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between w-100 gap-2">
+        <a class="navbar-brand-custom" href="#" onclick="scrollToTop()">
+          <div class="brand-icon">🌿</div>
+          <div class="brand-name">Ruangku</div>
+        </a>
+        <div class="d-none d-md-flex align-items-center gap-1">
+          <a href="#" class="nav-link-custom" onclick="navScroll('hero-main')">Beranda</a>
+          <a href="#" class="nav-link-custom" onclick="navScroll('section-curhat')">Curhat</a>
+          <a href="#" class="nav-link-custom" onclick="navScroll('section-relaksasi')">Relaksasi</a>
+          <a href="#" class="nav-link-custom" onclick="navScroll('section-artikel')">Artikel</a>
+          <a href="#" class="nav-link-custom" onclick="navScroll('section-premium')">Premium</a>
+          <a href="#" class="nav-link-custom" onclick="navScroll('section-tentang')">Tentang</a>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span id="nav-user-name" style="font-size:0.85rem;color:var(--text-muted)" class="d-none d-sm-block"></span>
+          <div id="nav-profile-btn" class="brand-icon" style="cursor:pointer;font-size:14px" onclick="navScroll('section-profile')" title="Profil">👤</div>
+          <button class="btn-logout" onclick="doLogout()" id="nav-logout-btn"><i class="bi bi-box-arrow-right me-1"></i>Keluar</button>
+          <button class="btn-logout d-md-none" onclick="toggleMobileMenu()" style="border-color:var(--mint);color:var(--mint-dark)"><i class="bi bi-list"></i></button>
+        </div>
+      </div>
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="d-md-none" style="display:none!important;padding-top:12px;padding-bottom:4px;border-top:1px solid rgba(168,213,194,0.2);margin-top:12px">
+        <div class="d-flex flex-column gap-1">
+          <a href="#" class="nav-link-custom" onclick="navScroll('hero-main');toggleMobileMenu()">🏠 Beranda</a>
+          <a href="#" class="nav-link-custom" onclick="navScroll('section-curhat');toggleMobileMenu()">💬 Curhat</a>
+          <a href="#" class="nav-link-custom" onclick="navScroll('section-relaksasi');toggleMobileMenu()">🫁 Relaksasi</a>
+          <a href="#" class="nav-link-custom" onclick="navScroll('section-artikel');toggleMobileMenu()">📖 Artikel</a>
+          <a href="#" class="nav-link-custom" onclick="navScroll('section-premium');toggleMobileMenu()">⭐ Premium</a>
+          <a href="#" class="nav-link-custom" onclick="navScroll('section-tentang');toggleMobileMenu()">💡 Tentang</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ─── HERO SECTION ─────────────────────────────────── -->
+  <section id="hero-main" class="hero-section">
+    <div class="hero-blob h1"></div>
+    <div class="hero-blob h2"></div>
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <div class="hero-badge">
+            <span>🌿</span> Ruang aman untuk pulih
+          </div>
+          <h1 class="hero-title">
+            Apa pun yang kamu rasakan hari ini,<br>
+            <span>kamu tidak sendirian.</span>
+          </h1>
+          <p class="hero-desc">
+            Ruangku hadir sebagai teman setia di setiap momenmu.
+            Curhat, refleksi diri, dan latihan relaksasi — semua ada di sini,
+            tanpa syarat, tanpa penilaian. 💚
+          </p>
+          <div class="hero-btns">
+            <button class="btn-hero-main" onclick="navScroll('section-curhat')">
+              <i class="bi bi-chat-heart-fill"></i> Mulai Curhat
+            </button>
+            <button class="btn-hero-outline" onclick="navScroll('section-relaksasi')">
+              <i class="bi bi-wind"></i> Relaksasi Dulu
+            </button>
+          </div>
+        </div>
+        <div class="col-lg-6 hero-visual">
+          <div class="hero-card-visual">
+            <p style="font-size:0.78rem;color:var(--text-soft);text-align:center;margin-bottom:12px">Bagaimana perasaanmu hari ini?</p>
+            <div class="mood-row">
+              <div class="mood-item" onclick="selectHeroMood(this,'Senang')">
+                <div class="mood-emoji">😊</div>
+                <span class="mood-label">Senang</span>
+              </div>
+              <div class="mood-item" onclick="selectHeroMood(this,'Tenang')">
+                <div class="mood-emoji">😌</div>
+                <span class="mood-label">Tenang</span>
+              </div>
+              <div class="mood-item" onclick="selectHeroMood(this,'Sedih')">
+                <div class="mood-emoji">😢</div>
+                <span class="mood-label">Sedih</span>
+              </div>
+              <div class="mood-item" onclick="selectHeroMood(this,'Cemas')">
+                <div class="mood-emoji">😰</div>
+                <span class="mood-label">Cemas</span>
+              </div>
+              <div class="mood-item" onclick="selectHeroMood(this,'Lelah')">
+                <div class="mood-emoji">😴</div>
+                <span class="mood-label">Lelah</span>
+              </div>
+            </div>
+            <div class="quote-card-mini">
+              <p id="hero-quote-mini">"Setiap hari adalah kesempatan baru untuk memulai."</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── QUOTE SECTION ────────────────────────────────── -->
+  <section class="quote-section">
+    <div class="container">
+      <div class="quote-big-card reveal">
+        <div class="quote-mark">"</div>
+        <p class="quote-text" id="quote-daily"></p>
+        <div class="quote-author" id="quote-author"></div>
+        <div>
+          <button class="btn-next-quote" onclick="nextQuote()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Quote berikutnya
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FITUR GRATIS ─────────────────────────────────── -->
+  <section style="padding:80px 0; background: var(--cream);">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <div class="section-badge">✨ Gratis untuk Semua</div>
+        <h2 class="section-title">Fitur yang Selalu Ada Untukmu</h2>
+        <p class="section-sub" style="max-width:500px;margin:0 auto">
+          Mulai perjalanan self-care kamu tanpa biaya apa pun.
+          Karena kesehatan mental adalah hak semua orang.
+        </p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="feature-card">
+            <div class="feature-icon icon-mint"><i class="bi bi-chat-dots-fill"></i></div>
+            <div class="feature-title">Ruang Curhat Anonim</div>
+            <div class="feature-desc">Curahkan perasaan tanpa perlu menampilkan identitas. Kamu aman di sini.</div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="feature-card">
+            <div class="feature-icon icon-sky"><i class="bi bi-book-half"></i></div>
+            <div class="feature-title">Artikel Kesehatan Mental</div>
+            <div class="feature-desc">Konten ringan tentang stres, overthinking, burnout, dan cara kelolanya.</div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="feature-card">
+            <div class="feature-icon icon-sage"><i class="bi bi-wind"></i></div>
+            <div class="feature-title">Latihan Relaksasi</div>
+            <div class="feature-desc">Panduan napas 4-4-6, grounding, dan afirmasi positif untuk menenangkan pikiran.</div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="feature-card">
+            <div class="feature-icon icon-blush"><i class="bi bi-stars"></i></div>
+            <div class="feature-title">Quote Harian</div>
+            <div class="feature-desc">Pesan penyemangat yang berubah setiap hari untuk menemanimu memulai pagi.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CURHAT SECTION ───────────────────────────────── -->
+  <section id="section-curhat" class="curhat-section">
+    <div class="container">
+      <div class="row g-5 align-items-start">
+        <div class="col-lg-5 reveal">
+          <div class="section-badge">💬 Ruang Curhat</div>
+          <h2 class="section-title">Ceritakan Perasaanmu</h2>
+          <p class="section-sub">
+            Tidak perlu sempurna. Tidak perlu login.
+            Tulis saja apa yang ada di hati — kami di sini untuk mendengar, bukan menghakimi.
+          </p>
+          <div style="background:var(--mint-light);border-radius:var(--radius-lg);padding:20px;margin-bottom:20px">
+            <div style="font-size:0.85rem;font-weight:600;color:var(--mint-dark);margin-bottom:10px">
+              🔒 Privasi terjaga
+            </div>
+            <div style="font-size:0.83rem;color:var(--text-muted);line-height:1.65">
+              Curhatan kamu tersimpan secara lokal di perangkatmu dan tidak dikirim ke mana pun.
+              Identitasmu tetap anonim sepenuhnya.
+            </div>
+          </div>
+          <div style="background:white;border-radius:var(--radius-lg);padding:16px 20px;border:1px solid rgba(168,213,194,0.25)">
+            <div style="font-size:0.78rem;color:var(--text-soft);margin-bottom:8px">Total curhatan tersimpan</div>
+            <div style="font-size:2rem;font-weight:700;color:var(--mint-dark)" id="curhat-count">0</div>
+          </div>
+        </div>
+        <div class="col-lg-7 reveal">
+          <div class="curhat-card">
+            <div style="margin-bottom:16px">
+              <label style="font-size:0.85rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;display:block">
+                Bagaimana perasaanmu sekarang?
+              </label>
+              <div class="mood-select-row">
+                <button class="mood-btn" onclick="selectMoodCurhat(this,'😊 Senang')">😊 Senang</button>
+                <button class="mood-btn" onclick="selectMoodCurhat(this,'😢 Sedih')">😢 Sedih</button>
+                <button class="mood-btn" onclick="selectMoodCurhat(this,'😰 Cemas')">😰 Cemas</button>
+                <button class="mood-btn" onclick="selectMoodCurhat(this,'😡 Marah')">😡 Marah</button>
+                <button class="mood-btn" onclick="selectMoodCurhat(this,'😴 Lelah')">😴 Lelah</button>
+                <button class="mood-btn" onclick="selectMoodCurhat(this,'😌 Tenang')">😌 Tenang</button>
+              </div>
+            </div>
+            <textarea id="curhat-text" class="curhat-textarea"
+              placeholder="Tulis sedikit dulu ya, kami di sini buat dengar... 😊&#10;&#10;Ceritakan apa saja yang ada di pikiran atau hatimu hari ini."
+              oninput="updateCharCount(this)"></textarea>
+            <div class="char-count"><span id="char-count">0</span> / 1000 karakter</div>
+            <div class="curhat-actions">
+              <button class="btn-kirim" onclick="simpanCurhat()">
+                <i class="bi bi-send-fill"></i> Kirim Curhatan
+              </button>
+              <button class="btn-reset-curhat" onclick="resetCurhat()">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Bersihkan
+              </button>
+            </div>
+            <div class="curhat-success" id="curhat-success-msg">
+              <div class="success-icon">💚</div>
+              <h5>Terima kasih sudah berbagi!</h5>
+              <p>Kamu sudah melakukan hal yang luar biasa hari ini. Mengungkapkan perasaan adalah langkah berani pertama menuju pemulihan. 🌱</p>
+            </div>
+
+            <!-- Riwayat Curhat -->
+            <div style="margin-top:28px;border-top:1px solid rgba(168,213,194,0.2);padding-top:20px">
+              <div style="font-weight:600;font-size:0.9rem;color:var(--text-main);margin-bottom:12px">
+                📝 Riwayat Curhatan
+              </div>
+              <div id="curhat-history"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── RELAKSASI ──────────────────────────────────────── -->
+  <section id="section-relaksasi" class="relax-section">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <div class="section-badge">🫁 Relaksasi</div>
+        <h2 class="section-title">Tenangkan Pikiranmu Sekarang</h2>
+        <p class="section-sub" style="max-width:480px;margin:0 auto">
+          Teknik pernapasan sederhana yang terbukti efektif meredakan kecemasan dan stres dalam hitungan menit.
+        </p>
+      </div>
+      <div class="row g-4">
+        <div class="col-lg-6 reveal">
+          <div class="breathing-card">
+            <h4 style="color:white;font-family:'Playfair Display',serif;margin-bottom:8px">Teknik 4-4-6</h4>
+            <p style="color:rgba(255,255,255,0.5);font-size:0.85rem;margin-bottom:28px">Hirup – Tahan – Hembuskan</p>
+            <div class="breathing-circle-wrap">
+              <div class="breathing-circle" id="breathCircle">🫁</div>
+            </div>
+            <div class="breath-instruction" id="breathInstruction">Siap?</div>
+            <div class="breath-counter" id="breathCounter">–</div>
+            <div class="breath-phase" id="breathPhase">Tekan mulai untuk memulai</div>
+            <button class="btn-breath-start" id="breathBtn" onclick="toggleBreathing()">
+              Mulai Latihan
+            </button>
+          </div>
+        </div>
+        <div class="col-lg-6 reveal">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="feature-card" style="background:var(--mint-light)">
+              <div class="feature-icon icon-sage"><i class="bi bi-geo-alt-fill"></i></div>
+              <div class="feature-title">Teknik Grounding 5-4-3-2-1</div>
+              <div class="feature-desc" style="margin-bottom:12px">Fokuskan pikiranmu pada lingkungan sekitar untuk mengurangi kecemasan.</div>
+              <div style="font-size:0.82rem;color:var(--text-muted);line-height:1.8">
+                👁️ <b>5</b> hal yang bisa kamu <b>lihat</b><br>
+                ✋ <b>4</b> hal yang bisa kamu <b>sentuh</b><br>
+                👂 <b>3</b> hal yang bisa kamu <b>dengar</b><br>
+                👃 <b>2</b> hal yang bisa kamu <b>cium</b><br>
+                👅 <b>1</b> hal yang bisa kamu <b>rasakan</b>
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon icon-blush"><i class="bi bi-heart-fill"></i></div>
+              <div class="feature-title">Afirmasi Positif Harian</div>
+              <div class="feature-desc" id="afirmasi-text" style="font-style:italic;font-size:0.93rem;color:var(--text-main);line-height:1.6">
+                "Aku cukup. Aku layak dicintai. Aku sedang bertumbuh."
+              </div>
+              <button class="btn-next-quote" style="margin-top:12px" onclick="nextAfirmasi()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Afirmasi lain
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── ARTIKEL ────────────────────────────────────────── -->
+  <section id="section-artikel" class="artikel-section">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <div class="section-badge">📖 Edukasi</div>
+        <h2 class="section-title">Kenali & Pahami Dirimu</h2>
+        <p class="section-sub" style="max-width:480px;margin:0 auto">
+          Bacaan ringan yang membantu kamu lebih memahami kesehatan mental dan cara merawatnya.
+        </p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="artikel-card" onclick="showArtikel('overthinking')">
+            <div class="artikel-img bg1">🌀</div>
+            <div class="artikel-body">
+              <div class="artikel-tag">Overthinking</div>
+              <div class="artikel-title">Kenapa Pikiranku Tidak Bisa Berhenti?</div>
+              <div class="artikel-excerpt">Overthinking bisa menguras energi. Pelajari cara mengenali dan menghentikannya.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="artikel-card" onclick="showArtikel('burnout')">
+            <div class="artikel-img bg2">🔥</div>
+            <div class="artikel-body">
+              <div class="artikel-tag">Burnout</div>
+              <div class="artikel-title">Tanda-tanda Burnout yang Sering Diabaikan</div>
+              <div class="artikel-excerpt">Kelelahan mental bisa lebih serius dari yang kita kira. Kenali gejalanya sedini mungkin.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="artikel-card" onclick="showArtikel('selflove')">
+            <div class="artikel-img bg3">🌸</div>
+            <div class="artikel-body">
+              <div class="artikel-tag">Self-Love</div>
+              <div class="artikel-title">Belajar Mencintai Diri Sendiri Tanpa Syarat</div>
+              <div class="artikel-excerpt">Self-love bukan berarti egois. Ini tentang menghargai dirimu apa adanya.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="artikel-card" onclick="showArtikel('cemas')">
+            <div class="artikel-img bg4">💙</div>
+            <div class="artikel-body">
+              <div class="artikel-tag">Kecemasan</div>
+              <div class="artikel-title">Mengelola Rasa Cemas Sehari-hari</div>
+              <div class="artikel-excerpt">Tips praktis menghadapi kecemasan tanpa membiarkannya menguasai hidupmu.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PREMIUM SECTION ───────────────────────────────── -->
+  <section id="section-premium" class="premium-section">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <div class="premium-badge-crown">👑 Premium</div>
+        <h2 class="section-title" style="color:white">Pengalaman Lebih Personal</h2>
+        <p style="color:rgba(255,255,255,0.55);font-size:0.97rem;max-width:480px;margin:0 auto">
+          Fitur premium dirancang untuk menemanimu lebih dalam dalam perjalanan self-healing.
+        </p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="premium-card" style="position:relative">
+            <div class="premium-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
+            <div class="premium-title">Jurnal Pribadi Digital</div>
+            <div class="premium-desc">Tulis catatan harian yang tersimpan aman. Refleksikan dirimu setiap hari.</div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="premium-card">
+            <div class="premium-icon"><i class="bi bi-graph-up"></i></div>
+            <div class="premium-title">Mood Tracker</div>
+            <div class="premium-desc">Lacak suasana hatimu setiap hari dan lihat polanya dalam grafik sederhana.</div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="premium-card">
+            <div class="premium-icon"><i class="bi bi-bell-fill"></i></div>
+            <div class="premium-title">Reminder Self-Care</div>
+            <div class="premium-desc">Pengingat lembut untuk minum air, istirahat, dan menulis jurnal setiap hari.</div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 reveal">
+          <div class="premium-card">
+            <div class="premium-icon"><i class="bi bi-person-video3"></i></div>
+            <div class="premium-title">Konsultasi (Segera)</div>
+            <div class="premium-desc">Fitur konsultasi dengan konselor profesional — dalam pengembangan untuk kamu.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jurnal & Mood Tracker (In-app Premium Section) -->
+      <div class="row g-4 mt-4" id="premium-features-section">
+        <!-- Jurnal -->
+        <div class="col-lg-6 reveal">
+          <div style="background:rgba(255,255,255,0.07);border-radius:var(--radius-xl);padding:28px;border:1px solid rgba(168,213,194,0.2);position:relative">
+            <h5 style="color:white;font-family:'Playfair Display',serif;margin-bottom:4px">📓 Jurnal Pribadi</h5>
+            <p style="color:rgba(255,255,255,0.45);font-size:0.83rem;margin-bottom:20px">Tulis dan simpan catatan harianmu.</p>
+            <div id="jurnal-section-inner">
+              <textarea id="jurnal-text" class="curhat-textarea" style="min-height:120px;background:rgba(255,255,255,0.07);border-color:rgba(168,213,194,0.2);color:white" placeholder="Tulis catatanmu hari ini..."></textarea>
+              <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn-kirim" onclick="simpanJurnal()"><i class="bi bi-save2 me-1"></i>Simpan Jurnal</button>
+              </div>
+              <div id="jurnal-list" style="margin-top:20px"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mood Tracker -->
+        <div class="col-lg-6 reveal">
+          <div style="background:rgba(255,255,255,0.07);border-radius:var(--radius-xl);padding:28px;border:1px solid rgba(168,213,194,0.2)">
+            <h5 style="color:white;font-family:'Playfair Display',serif;margin-bottom:4px">📊 Mood Tracker</h5>
+            <p style="color:rgba(255,255,255,0.45);font-size:0.83rem;margin-bottom:20px">Pilih moodmu hari ini dan lihat polanya.</p>
+            <div class="mood-select-row" style="justify-content:center">
+              <button class="mood-btn" style="background:rgba(255,255,255,0.08);border-color:rgba(168,213,194,0.2);color:white" onclick="logMood(this,'😊 Senang')">😊</button>
+              <button class="mood-btn" style="background:rgba(255,255,255,0.08);border-color:rgba(168,213,194,0.2);color:white" onclick="logMood(this,'😌 Tenang')">😌</button>
+              <button class="mood-btn" style="background:rgba(255,255,255,0.08);border-color:rgba(168,213,194,0.2);color:white" onclick="logMood(this,'😢 Sedih')">😢</button>
+              <button class="mood-btn" style="background:rgba(255,255,255,0.08);border-color:rgba(168,213,194,0.2);color:white" onclick="logMood(this,'😰 Cemas')">😰</button>
+              <button class="mood-btn" style="background:rgba(255,255,255,0.08);border-color:rgba(168,213,194,0.2);color:white" onclick="logMood(this,'😴 Lelah')">😴</button>
+              <button class="mood-btn" style="background:rgba(255,255,255,0.08);border-color:rgba(168,213,194,0.2);color:white" onclick="logMood(this,'😡 Marah')">😡</button>
+            </div>
+            <div id="mood-tracker-display" style="margin-top:20px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PROFILE ────────────────────────────────────────── -->
+  <section id="section-profile" class="profile-section">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8 reveal">
+          <div class="text-center mb-5">
+            <div class="section-badge">👤 Profil</div>
+            <h2 class="section-title">Ruangmu Sendiri</h2>
+          </div>
+          <div class="profile-card">
+            <div class="profile-avatar" id="profile-avatar-display">😊</div>
+            <div class="profile-name-display" id="profile-name-display">–</div>
+            <div class="profile-email-display" id="profile-email-display">–</div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-4">
+                <div class="profile-stat">
+                  <div class="profile-stat-num" id="stat-curhat">0</div>
+                  <div class="profile-stat-label">Curhatan</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="profile-stat">
+                  <div class="profile-stat-num" id="stat-jurnal">0</div>
+                  <div class="profile-stat-label">Jurnal</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="profile-stat">
+                  <div class="profile-stat-num" id="stat-mood">0</div>
+                  <div class="profile-stat-label">Mood Tercatat</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Edit Form -->
+            <div class="profile-section-title">✏️ Edit Profil</div>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label-custom">Nama</label>
+                <input type="text" id="edit-nama" class="form-control-custom" placeholder="Nama kamu">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label-custom">Email</label>
+                <input type="email" id="edit-email" class="form-control-custom" placeholder="Email kamu">
+              </div>
+              <div class="col-12">
+                <label class="form-label-custom">Password Baru <small style="color:var(--text-soft)">(kosongkan jika tidak ingin ubah)</small></label>
+                <div class="input-icon-wrap">
+                  <input type="password" id="edit-password" class="form-control-custom" placeholder="••••••••">
+                  <span class="input-icon" onclick="togglePass('edit-password',this)"><i class="bi bi-eye"></i></span>
+                </div>
+              </div>
+            </div>
+            <button class="btn-primary-custom" onclick="saveProfile()">
+              <i class="bi bi-check2 me-2"></i>Simpan Perubahan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TENTANG ────────────────────────────────────────── -->
+  <section id="section-tentang" class="tentang-section">
+    <div class="container">
+      <div class="row g-5 align-items-center">
+        <div class="col-lg-5 reveal">
+          <div class="section-badge">💡 Tentang</div>
+          <h2 class="section-title">Mengapa Ruangku?</h2>
+          <p style="color:var(--text-muted);line-height:1.75;margin-bottom:20px">
+            Ruangku lahir dari keyakinan bahwa setiap orang berhak atas ruang yang aman untuk mengekspresikan diri
+            tanpa takut dihakimi. Kami percaya bahwa langkah kecil — seperti menulis perasaan — bisa menjadi
+            awal dari perjalanan pemulihan yang bermakna.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="min-width:36px;height:36px;border-radius:10px;background:var(--mint-light);display:flex;align-items:center;justify-content:center;color:var(--mint-dark);font-size:16px">🌱</div>
+              <div><b style="font-size:0.9rem">Inklusif</b><br><span style="font-size:0.82rem;color:var(--text-muted)">Untuk semua orang, dari semua kalangan</span></div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="min-width:36px;height:36px;border-radius:10px;background:var(--sky-light);display:flex;align-items:center;justify-content:center;color:var(--sky-dark);font-size:16px">🔒</div>
+              <div><b style="font-size:0.9rem">Aman & Privat</b><br><span style="font-size:0.82rem;color:var(--text-muted)">Data kamu tidak dibagikan kepada siapa pun</span></div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="min-width:36px;height:36px;border-radius:10px;background:rgba(200,216,176,0.3);display:flex;align-items:center;justify-content:center;color:#5a7a40;font-size:16px">💚</div>
+              <div><b style="font-size:0.9rem">Empatik</b><br><span style="font-size:0.82rem;color:var(--text-muted)">Dibangun dengan penuh kepedulian dan kasih</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7 reveal">
+          <div class="row g-4">
+            <div class="col-6">
+              <div class="team-card">
+                <div class="team-avatar" style="background:var(--mint-light)">🧑‍💻</div>
+                <div style="font-weight:700;font-size:0.95rem;margin-bottom:4px">Tim Developer</div>
+                <div style="font-size:0.8rem;color:var(--text-muted)">Membangun platform dengan hati</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="team-card">
+                <div class="team-avatar" style="background:var(--sky-light)">🧑‍⚕️</div>
+                <div style="font-weight:700;font-size:0.95rem;margin-bottom:4px">Tim Kesehatan</div>
+                <div style="font-size:0.8rem;color:var(--text-muted)">Memastikan konten yang tepat</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="team-card">
+                <div class="team-avatar" style="background:rgba(200,216,176,0.3)">🎨</div>
+                <div style="font-weight:700;font-size:0.95rem;margin-bottom:4px">Tim Desain</div>
+                <div style="font-size:0.8rem;color:var(--text-muted)">Menciptakan pengalaman menenangkan</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="team-card">
+                <div class="team-avatar" style="background:rgba(242,214,208,0.5)">🤝</div>
+                <div style="font-weight:700;font-size:0.95rem;margin-bottom:4px">Tim Support</div>
+                <div style="font-size:0.8rem;color:var(--text-muted)">Siap membantu kapan pun kamu butuh</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─────────────────────────────────────────── -->
+  <footer class="footer-ruangku">
+    <div class="container">
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="footer-brand">
+            <div class="footer-brand-icon">🌿</div>
+            <div class="footer-brand-name">Ruangku</div>
+          </div>
+          <div class="footer-desc">
+            Ruang aman untuk pulih. Platform kesehatan mental yang inklusif, empatik, dan mudah diakses untuk semua orang.
+          </div>
+        </div>
+        <div class="col-md-2 col-6">
+          <div class="footer-heading">Fitur</div>
+          <ul class="footer-links">
+            <li><a href="#" onclick="navScroll('section-curhat')">Ruang Curhat</a></li>
+            <li><a href="#" onclick="navScroll('section-relaksasi')">Relaksasi</a></li>
+            <li><a href="#" onclick="navScroll('section-artikel')">Artikel</a></li>
+            <li><a href="#" onclick="navScroll('section-premium')">Premium</a></li>
+          </ul>
+        </div>
+        <div class="col-md-2 col-6">
+          <div class="footer-heading">Info</div>
+          <ul class="footer-links">
+            <li><a href="#" onclick="navScroll('section-tentang')">Tentang Kami</a></li>
+            <li><a href="#">Privasi</a></li>
+            <li><a href="#">Syarat Layanan</a></li>
+            <li><a href="#">Kontak</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <div class="footer-heading">Ingatlah selalu</div>
+          <div style="background:rgba(168,213,194,0.1);border-radius:var(--radius-md);padding:16px;border:1px solid rgba(168,213,194,0.15)">
+            <p style="font-style:italic;font-size:0.88rem;line-height:1.7;margin:0">
+              "Kamu tidak perlu baik-baik saja setiap saat. Yang terpenting, kamu masih di sini dan masih berusaha." 💚
+            </p>
+          </div>
+          <div style="margin-top:16px;font-size:0.82rem;color:rgba(255,255,255,0.35)">
+            🆘 Butuh bantuan segera? Hubungi <span style="color:var(--mint)">Into The Light Indonesia: 119 ext 8</span>
+          </div>
+        </div>
+      </div>
+      <hr class="footer-divider">
+      <div class="footer-bottom">
+        © 2025 Ruangku. Dibuat dengan <span class="footer-heart">❤️</span> untuk kesehatan mental Indonesia.
+      </div>
+    </div>
+  </footer>
+</div><!-- /page-app -->
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- MODAL ARTIKEL                                               -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="modal-custom" id="modal-artikel">
+  <div class="modal-box" style="position:relative;max-height:80vh;overflow-y:auto">
+    <button class="modal-close" onclick="closeModal('modal-artikel')"><i class="bi bi-x"></i></button>
+    <div id="modal-artikel-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- BOOTSTRAP JS                                                -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ──────────────────────────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────────────────────────
+function hashPassword(pw) {
+  // Simple XOR-based obfuscation (no external libs needed)
+  const key = 'ruangku2025';
+  let result = '';
+  for (let i = 0; i < pw.length; i++) {
+    result += String.fromCharCode(pw.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+  }
+  return btoa(result);
+}
+
+function getUsers() {
+  return JSON.parse(localStorage.getItem('rk_users') || '[]');
+}
+function saveUsers(u) {
+  localStorage.setItem('rk_users', JSON.stringify(u));
+}
+function getSession() {
+  return JSON.parse(localStorage.getItem('rk_session') || 'null');
+}
+function setSession(u) {
+  localStorage.setItem('rk_session', JSON.stringify(u));
+}
+function clearSession() {
+  localStorage.removeItem('rk_session');
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0 });
+}
+
+function showToast(msg, type = 'success') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : '⚠️';
+  t.className = `toast-custom ${type !== 'success' ? type : ''}`;
+  t.innerHTML = `<span style="font-size:1.2rem">${icon}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.style.animation = 'slideOutRight 0.4s ease forwards';
+    setTimeout(() => t.remove(), 400);
+  }, 3000);
+}
+
+function togglePass(id, el) {
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  const isPass = inp.type === 'password';
+  inp.type = isPass ? 'text' : 'password';
+  el.querySelector('i').className = isPass ? 'bi bi-eye-slash' : 'bi bi-eye';
+}
+
+function navScroll(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function toggleMobileMenu() {
+  const m = document.getElementById('mobile-menu');
+  m.style.display = m.style.display === 'none' || !m.style.display ? 'block' : 'none';
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.classList.add('show');
+}
+function hideError(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('show');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('show');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// ──────────────────────────────────────────────────────────────
+// AUTH
+// ──────────────────────────────────────────────────────────────
+function doRegister() {
+  const nama = document.getElementById('reg-nama').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pw = document.getElementById('reg-password').value;
+  const confirm = document.getElementById('reg-confirm').value;
+
+  hideError('register-error');
+  document.getElementById('register-success').classList.remove('show');
+
+  if (!nama) return showError('register-error', '⚠️ Nama tidak boleh kosong.');
+  if (!email || !/^\S+@\S+\.\S+$/.test(email)) return showError('register-error', '⚠️ Format email tidak valid.');
+  if (pw.length < 6) return showError('register-error', '⚠️ Password minimal 6 karakter.');
+  if (pw !== confirm) return showError('register-error', '⚠️ Password dan konfirmasi tidak cocok.');
+
+  const users = getUsers();
+  if (users.find(u => u.email === email)) return showError('register-error', '⚠️ Email sudah terdaftar. Silakan login.');
+
+  users.push({ nama, email, password: hashPassword(pw), joinDate: new Date().toISOString() });
+  saveUsers(users);
+
+  const sEl = document.getElementById('register-success');
+  sEl.textContent = '✅ Berhasil daftar! Redirecting ke halaman login...';
+  sEl.classList.add('show');
+
+  setTimeout(() => showPage('page-login'), 1800);
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pw = document.getElementById('login-password').value;
+  const remember = document.getElementById('login-remember').checked;
+
+  hideError('login-error');
+
+  if (!email || !/^\S+@\S+\.\S+$/.test(email)) return showError('login-error', '⚠️ Format email tidak valid.');
+  if (!pw) return showError('login-error', '⚠️ Password tidak boleh kosong.');
+
+  const users = getUsers();
+  const user = users.find(u => u.email === email && u.password === hashPassword(pw));
+  if (!user) return showError('login-error', '❌ Email atau password salah. Coba lagi.');
+
+  const session = { email: user.email, nama: user.nama, remember };
+  setSession(session);
+  if (remember) localStorage.setItem('rk_remember_email', email);
+
+  initApp(user);
+  showPage('page-app');
+  showToast(`Selamat datang, ${user.nama}! 💚`);
+}
+
+function doGuestMode() {
+  const guestSession = { email: 'tamu@ruangku.id', nama: 'Tamu', isGuest: true };
+  setSession(guestSession);
+  initApp({ nama: 'Tamu', email: 'tamu@ruangku.id' });
+  showPage('page-app');
+  showToast('Mode tamu aktif. Beberapa fitur terbatas.');
+}
+
+function doLogout() {
+  clearSession();
+  showPage('page-login');
+  showToast('Sampai jumpa! Jaga dirimu baik-baik 💚', 'success');
+}
+
+function initApp(user) {
+  document.getElementById('nav-user-name').textContent = user.nama;
+  document.getElementById('profile-name-display').textContent = user.nama;
+  document.getElementById('profile-email-display').textContent = user.email;
+  document.getElementById('profile-avatar-display').textContent = user.nama[0]?.toUpperCase() || '😊';
+  document.getElementById('edit-nama').value = user.nama;
+  document.getElementById('edit-email').value = user.email;
+
+  renderCurhatHistory();
+  renderJurnalList();
+  renderMoodTracker();
+  updateStats();
+  setDailyQuote();
+  loadRememberedEmail();
+}
+
+function saveProfile() {
+  const session = getSession();
+  if (!session) return;
+
+  const newNama = document.getElementById('edit-nama').value.trim();
+  const newEmail = document.getElementById('edit-email').value.trim();
+  const newPw = document.getElementById('edit-password').value;
+
+  if (!newNama) return showToast('Nama tidak boleh kosong.', 'error');
+  if (!newEmail || !/^\S+@\S+\.\S+$/.test(newEmail)) return showToast('Format email tidak valid.', 'error');
+  if (newPw && newPw.length < 6) return showToast('Password minimal 6 karakter.', 'error');
+
+  const users = getUsers();
+  const idx = users.findIndex(u => u.email === session.email);
+  if (idx === -1) return showToast('Data pengguna tidak ditemukan.', 'error');
+
+  // Check email conflict
+  if (newEmail !== session.email && users.find(u => u.email === newEmail)) {
+    return showToast('Email sudah digunakan akun lain.', 'error');
+  }
+
+  users[idx].nama = newNama;
+  users[idx].email = newEmail;
+  if (newPw) users[idx].password = hashPassword(newPw);
+  saveUsers(users);
+
+  const newSession = { ...session, email: newEmail, nama: newNama };
+  setSession(newSession);
+
+  document.getElementById('profile-name-display').textContent = newNama;
+  document.getElementById('profile-email-display').textContent = newEmail;
+  document.getElementById('nav-user-name').textContent = newNama;
+  document.getElementById('profile-avatar-display').textContent = newNama[0]?.toUpperCase() || '😊';
+  document.getElementById('edit-password').value = '';
+
+  showToast('Profil berhasil diperbarui! ✅');
+}
+
+function loadRememberedEmail() {
+  const re = localStorage.getItem('rk_remember_email');
+  if (re) document.getElementById('login-email').value = re;
+}
+
+// ──────────────────────────────────────────────────────────────
+// CURHAT
+// ──────────────────────────────────────────────────────────────
+let selectedMoodCurhat = '';
+
+function selectMoodCurhat(btn, mood) {
+  document.querySelectorAll('.mood-select-row .mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedMoodCurhat = mood;
+}
+
+function updateCharCount(el) {
+  const v = el.value.length;
+  document.getElementById('char-count').textContent = v;
+  if (v > 1000) el.value = el.value.substring(0, 1000);
+}
+
+function simpanCurhat() {
+  const text = document.getElementById('curhat-text').value.trim();
+  if (!text) {
+    showToast('Kolomnya masih kosong, tulis sedikit dulu kalau kamu siap 😊', 'warning');
+    return;
+  }
+
+  const session = getSession();
+  const key = session ? `rk_curhat_${session.email}` : 'rk_curhat_guest';
+  const list = JSON.parse(localStorage.getItem(key) || '[]');
+
+  list.unshift({
+    id: Date.now(),
+    text,
+    mood: selectedMoodCurhat,
+    date: new Date().toLocaleString('id-ID'),
+    dateISO: new Date().toISOString()
+  });
+
+  localStorage.setItem(key, JSON.stringify(list));
+  document.getElementById('curhat-success-msg').classList.add('show');
+  document.getElementById('curhat-text').value = '';
+  document.getElementById('char-count').textContent = '0';
+  selectedMoodCurhat = '';
+  document.querySelectorAll('.mood-select-row .mood-btn').forEach(b => b.classList.remove('selected'));
+
+  setTimeout(() => document.getElementById('curhat-success-msg').classList.remove('show'), 5000);
+
+  renderCurhatHistory();
+  updateStats();
+}
+
+function resetCurhat() {
+  document.getElementById('curhat-text').value = '';
+  document.getElementById('char-count').textContent = '0';
+  document.getElementById('curhat-success-msg').classList.remove('show');
+  selectedMoodCurhat = '';
+  document.querySelectorAll('.mood-select-row .mood-btn').forEach(b => b.classList.remove('selected'));
+}
+
+function getCurhatKey() {
+  const session = getSession();
+  return session ? `rk_curhat_${session.email}` : 'rk_curhat_guest';
+}
+
+function renderCurhatHistory() {
+  const list = JSON.parse(localStorage.getItem(getCurhatKey()) || '[]');
+  const container = document.getElementById('curhat-history');
+  document.getElementById('curhat-count').textContent = list.length;
+
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state" style="padding:24px 0">
+      <div class="empty-state-icon">💬</div>
+      <div class="empty-state-msg">Belum ada catatan. Nggak apa-apa, kamu bisa mulai kapan pun siap.</div>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = list.slice(0, 5).map(item => `
+    <div class="jurnal-list-item" style="position:relative">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div class="jurnal-date">${item.date}</div>
+        <button onclick="hapusCurhat(${item.id})" style="background:none;border:none;cursor:pointer;color:var(--text-soft);font-size:0.8rem" title="Hapus">✕</button>
+      </div>
+      <div class="jurnal-preview">${escapeHtml(item.text.substring(0, 120))}${item.text.length > 120 ? '...' : ''}</div>
+      ${item.mood ? `<div class="jurnal-mood-badge">${item.mood}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function hapusCurhat(id) {
+  const key = getCurhatKey();
+  let list = JSON.parse(localStorage.getItem(key) || '[]');
+  list = list.filter(i => i.id !== id);
+  localStorage.setItem(key, JSON.stringify(list));
+  renderCurhatHistory();
+  updateStats();
+  showToast('Curhatan dihapus.', 'warning');
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ──────────────────────────────────────────────────────────────
+// JURNAL
+// ──────────────────────────────────────────────────────────────
+function getJurnalKey() {
+  const session = getSession();
+  return session ? `rk_jurnal_${session.email}` : 'rk_jurnal_guest';
+}
+
+function simpanJurnal() {
+  const text = document.getElementById('jurnal-text').value.trim();
+  if (!text) { showToast('Tulis sesuatu dulu ya 😊', 'warning'); return; }
+
+  const list = JSON.parse(localStorage.getItem(getJurnalKey()) || '[]');
+  list.unshift({ id: Date.now(), text, date: new Date().toLocaleString('id-ID'), dateISO: new Date().toISOString() });
+  localStorage.setItem(getJurnalKey(), JSON.stringify(list));
+
+  document.getElementById('jurnal-text').value = '';
+  showToast('Jurnal tersimpan! 📓');
+  renderJurnalList();
+  updateStats();
+}
+
+function renderJurnalList() {
+  const list = JSON.parse(localStorage.getItem(getJurnalKey()) || '[]');
+  const container = document.getElementById('jurnal-list');
+  if (!container) return;
+
+  if (!list.length) {
+    container.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,0.35);font-size:0.85rem">
+      Belum ada jurnal. Mulai tulis kapan pun kamu siap 🌱
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = list.slice(0, 4).map(item => `
+    <div style="background:rgba(255,255,255,0.06);border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid rgba(168,213,194,0.15)">
+      <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-bottom:6px">${item.date}</div>
+      <div style="font-size:0.87rem;color:rgba(255,255,255,0.75);line-height:1.55">${escapeHtml(item.text.substring(0,100))}${item.text.length > 100 ? '...' : ''}</div>
+      <button onclick="hapusJurnal(${item.id})" style="background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.3);font-size:0.75rem;margin-top:6px">🗑 Hapus</button>
+    </div>
+  `).join('');
+}
+
+function hapusJurnal(id) {
+  let list = JSON.parse(localStorage.getItem(getJurnalKey()) || '[]');
+  list = list.filter(i => i.id !== id);
+  localStorage.setItem(getJurnalKey(), JSON.stringify(list));
+  renderJurnalList();
+  updateStats();
+  showToast('Jurnal dihapus.', 'warning');
+}
+
+// ──────────────────────────────────────────────────────────────
+// MOOD TRACKER
+// ──────────────────────────────────────────────────────────────
+function getMoodKey() {
+  const session = getSession();
+  return session ? `rk_mood_${session.email}` : 'rk_mood_guest';
+}
+
+function logMood(btn, mood) {
+  const list = JSON.parse(localStorage.getItem(getMoodKey()) || '[]');
+  list.unshift({ id: Date.now(), mood, date: new Date().toLocaleDateString('id-ID'), dateISO: new Date().toISOString() });
+  localStorage.setItem(getMoodKey(), JSON.stringify(list.slice(0, 30)));
+  showToast(`Mood "${mood}" dicatat! ✅`);
+  renderMoodTracker();
+  updateStats();
+}
+
+function renderMoodTracker() {
+  const list = JSON.parse(localStorage.getItem(getMoodKey()) || '[]');
+  const container = document.getElementById('mood-tracker-display');
+  if (!container) return;
+
+  if (!list.length) {
+    container.innerHTML = `<div style="text-align:center;padding:16px;color:rgba(255,255,255,0.3);font-size:0.83rem">Belum ada mood tercatat. Pilih moodmu di atas!</div>`;
+    return;
+  }
+
+  const moodEmoji = m => m.split(' ')[0];
+
+  container.innerHTML = `
+    <div style="color:rgba(255,255,255,0.5);font-size:0.78rem;margin-bottom:10px">7 mood terakhir:</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${list.slice(0,7).map(m => `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="width:38px;height:38px;border-radius:10px;background:rgba(168,213,194,0.12);display:flex;align-items:center;justify-content:center;font-size:1.4rem">${moodEmoji(m.mood)}</div>
+          <div style="font-size:0.62rem;color:rgba(255,255,255,0.35)">${m.date.split('/').slice(0,2).join('/')}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function updateStats() {
+  const s = getSession();
+  if (!s) return;
+  const curhat = JSON.parse(localStorage.getItem(`rk_curhat_${s.email}`) || '[]').length;
+  const jurnal = JSON.parse(localStorage.getItem(`rk_jurnal_${s.email}`) || '[]').length;
+  const mood = JSON.parse(localStorage.getItem(`rk_mood_${s.email}`) || '[]').length;
+  document.getElementById('stat-curhat').textContent = curhat;
+  document.getElementById('stat-jurnal').textContent = jurnal;
+  document.getElementById('stat-mood').textContent = mood;
+}
+
+// ──────────────────────────────────────────────────────────────
+// QUOTES & AFIRMASI
+// ──────────────────────────────────────────────────────────────
+const QUOTES = [
+  { text: "Kamu tidak perlu baik-baik saja setiap saat. Cukup ada dan terus melangkah.", author: "— Ruangku" },
+  { text: "Setiap matahari terbenam membawa hari yang baru. Kamu layak mendapat kesempatan itu.", author: "— Anonim" },
+  { text: "Pemulihan bukan garis lurus. Itu perjalanan yang penuh belokan, dan itu tidak apa-apa.", author: "— Ruangku" },
+  { text: "Dirimu cukup berharga untuk dirawat dan dicintai.", author: "— Anonim" },
+  { text: "Perasaanmu valid. Pengalamanmu nyata. Dan kamu tidak sendirian.", author: "— Ruangku" },
+  { text: "Langkah kecil tetaplah kemajuan. Kamu sudah luar biasa hanya dengan bertahan.", author: "— Anonim" },
+  { text: "Merawat diri sendiri bukan kemewahan. Itu kebutuhan.", author: "— Ruangku" },
+  { text: "Di balik semua badai, selalu ada ketenangan yang menunggumu.", author: "— Anonim" },
+];
+
+const AFIRMASI = [
+  "Aku cukup. Aku layak dicintai. Aku sedang bertumbuh.",
+  "Aku mampu melewati ini. Satu langkah pada satu waktu.",
+  "Perasaanku valid dan aku berhak mengekspresikannya.",
+  "Aku memilih untuk menyayangi diriku hari ini.",
+  "Aku kuat, bahkan ketika aku tidak merasa begitu.",
+  "Aku layak mendapatkan ketenangan dan kebahagiaan.",
+  "Setiap hari aku semakin pulih dan berkembang.",
+];
+
+let currentQuoteIdx = 0;
+let currentAfirmasiIdx = 0;
+
+function setDailyQuote() {
+  const day = new Date().getDay();
+  currentQuoteIdx = day % QUOTES.length;
+  renderQuote();
+}
+
+function renderQuote() {
+  const q = QUOTES[currentQuoteIdx];
+  document.getElementById('quote-daily').textContent = q.text;
+  document.getElementById('quote-author').textContent = q.author;
+}
+
+function nextQuote() {
+  currentQuoteIdx = (currentQuoteIdx + 1) % QUOTES.length;
+  renderQuote();
+}
+
+function nextAfirmasi() {
+  currentAfirmasiIdx = (currentAfirmasiIdx + 1) % AFIRMASI.length;
+  document.getElementById('afirmasi-text').textContent = `"${AFIRMASI[currentAfirmasiIdx]}"`;
+}
+
+// Hero mini quote rotation
+const MINI_QUOTES = [
+  "Setiap hari adalah kesempatan baru untuk memulai.",
+  "Kamu lebih kuat dari yang kamu kira.",
+  "Langkah kecil tetap membawa perubahan besar.",
+];
+let mqi = 0;
+function rotateMiniQuote() {
+  mqi = (mqi + 1) % MINI_QUOTES.length;
+  const el = document.getElementById('hero-quote-mini');
+  if (el) { el.style.opacity = 0; setTimeout(() => { el.textContent = `"${MINI_QUOTES[mqi]}"`; el.style.opacity = 1; el.style.transition = 'opacity 0.5s'; }, 300); }
+}
+setInterval(rotateMiniQuote, 5000);
+
+// ──────────────────────────────────────────────────────────────
+// MOOD HERO
+// ──────────────────────────────────────────────────────────────
+function selectHeroMood(item, mood) {
+  document.querySelectorAll('.mood-item .mood-emoji').forEach(e => e.classList.remove('active'));
+  item.querySelector('.mood-emoji').classList.add('active');
+  showToast(`Mood "${mood}" dicatat 💚`);
+  const session = getSession();
+  if (session) {
+    const list = JSON.parse(localStorage.getItem(getMoodKey()) || '[]');
+    list.unshift({ id: Date.now(), mood: `${item.querySelector('.mood-emoji').textContent} ${mood}`, date: new Date().toLocaleDateString('id-ID'), dateISO: new Date().toISOString() });
+    localStorage.setItem(getMoodKey(), JSON.stringify(list.slice(0, 30)));
+    renderMoodTracker();
+    updateStats();
+  }
+}
+
+// ──────────────────────────────────────────────────────────────
+// BREATHING EXERCISE
+// ──────────────────────────────────────────────────────────────
+let breathInterval = null;
+let breathPhase = 0; // 0=inhale(4s), 1=hold(4s), 2=exhale(6s)
+let breathTimer = 0;
+let breathRunning = false;
+const PHASES = [
+  { name: 'Hirup', label: 'Tarik napas perlahan...', duration: 4, cls: 'inhale' },
+  { name: 'Tahan', label: 'Tahan napas...', duration: 4, cls: 'hold' },
+  { name: 'Hembuskan', label: 'Hembuskan perlahan...', duration: 6, cls: 'exhale' },
+];
+
+function toggleBreathing() {
+  if (breathRunning) {
+    stopBreathing();
+  } else {
+    startBreathing();
+  }
+}
+
+function startBreathing() {
+  breathRunning = true;
+  breathPhase = 0;
+  breathTimer = PHASES[0].duration;
+  document.getElementById('breathBtn').textContent = 'Berhenti';
+  runBreathPhase();
+  breathInterval = setInterval(() => {
+    breathTimer--;
+    document.getElementById('breathCounter').textContent = breathTimer;
+    if (breathTimer <= 0) {
+      breathPhase = (breathPhase + 1) % 3;
+      breathTimer = PHASES[breathPhase].duration;
+      runBreathPhase();
+    }
+  }, 1000);
+}
+
+function runBreathPhase() {
+  const p = PHASES[breathPhase];
+  const circle = document.getElementById('breathCircle');
+  const inst = document.getElementById('breathInstruction');
+  const phase = document.getElementById('breathPhase');
+  const counter = document.getElementById('breathCounter');
+
+  circle.className = 'breathing-circle ' + p.cls;
+  inst.textContent = p.label;
+  phase.textContent = p.name;
+  counter.textContent = PHASES[breathPhase].duration;
+}
+
+function stopBreathing() {
+  clearInterval(breathInterval);
+  breathRunning = false;
+  document.getElementById('breathBtn').textContent = 'Mulai Latihan';
+  document.getElementById('breathInstruction').textContent = 'Siap?';
+  document.getElementById('breathCounter').textContent = '–';
+  document.getElementById('breathPhase').textContent = 'Tekan mulai untuk memulai';
+  document.getElementById('breathCircle').className = 'breathing-circle';
+}
+
+// ──────────────────────────────────────────────────────────────
+// ARTIKEL MODAL
+// ──────────────────────────────────────────────────────────────
+const ARTIKEL_DATA = {
+  overthinking: {
+    icon: '🌀',
+    tag: 'Overthinking',
+    title: 'Kenapa Pikiranku Tidak Bisa Berhenti?',
+    content: `
+      <p style="margin-bottom:14px">Overthinking adalah kondisi di mana pikiran terus berputar tanpa henti, seringkali memikirkan hal-hal yang belum terjadi atau sudah berlalu. Ini adalah respons alami dari otak yang mencoba melindungi kita — tapi bisa menjadi masalah jika berlebihan.</p>
+      <h6 style="font-weight:700;margin-bottom:8px">Tanda-tanda overthinking:</h6>
+      <ul style="padding-left:18px;margin-bottom:14px;color:var(--text-muted);font-size:0.9rem;line-height:1.8">
+        <li>Sulit tidur karena pikiran terus berputar</li>
+        <li>Selalu memikirkan skenario terburuk</li>
+        <li>Menganalisis percakapan lama secara berulang</li>
+        <li>Merasa kelelahan meski tidak banyak bergerak</li>
+      </ul>
+      <h6 style="font-weight:700;margin-bottom:8px">Cara mengatasinya:</h6>
+      <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Coba teknik <strong>5-4-3-2-1 grounding</strong> untuk membawa pikiranmu kembali ke saat ini. Menulis jurnal juga membantu — mengubah pikiran abstrak menjadi kata-kata tertulis dapat mengurangi intensitasnya.</p>
+    `
+  },
+  burnout: {
+    icon: '🔥',
+    tag: 'Burnout',
+    title: 'Tanda-tanda Burnout yang Sering Diabaikan',
+    content: `
+      <p style="margin-bottom:14px">Burnout adalah kondisi kelelahan fisik, emosional, dan mental yang disebabkan oleh stres berkepanjangan. Berbeda dengan lelah biasa, burnout tidak hilang hanya dengan istirahat sebentar.</p>
+      <h6 style="font-weight:700;margin-bottom:8px">Gejala burnout:</h6>
+      <ul style="padding-left:18px;margin-bottom:14px;color:var(--text-muted);font-size:0.9rem;line-height:1.8">
+        <li>Merasa tidak bersemangat walau sudah tidur cukup</li>
+        <li>Kehilangan motivasi untuk hal yang dulu disukai</li>
+        <li>Mudah tersinggung atau emosional</li>
+        <li>Merasa tidak berdaya atau tidak berarti</li>
+        <li>Produktivitas menurun drastis</li>
+      </ul>
+      <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Jika kamu merasakan ini, yang terpenting adalah <strong>beri dirimu izin untuk beristirahat</strong>. Burnout butuh pemulihan yang disengaja — bukan hanya tidur, tapi juga menetapkan batasan yang sehat.</p>
+    `
+  },
+  selflove: {
+    icon: '🌸',
+    tag: 'Self-Love',
+    title: 'Belajar Mencintai Diri Sendiri Tanpa Syarat',
+    content: `
+      <p style="margin-bottom:14px">Self-love bukan berarti kamu harus selalu merasa bahagia atau tidak punya masalah. Self-love adalah memilih untuk bersikap baik pada dirimu sendiri — terutama di saat-saat sulit.</p>
+      <h6 style="font-weight:700;margin-bottom:8px">Cara memulai self-love:</h6>
+      <ul style="padding-left:18px;margin-bottom:14px;color:var(--text-muted);font-size:0.9rem;line-height:1.8">
+        <li>Bicara pada dirimu seperti kamu berbicara pada sahabat</li>
+        <li>Penuhi kebutuhan dasarmu: tidur, makan, gerak</li>
+        <li>Tetapkan batasan yang sehat dengan orang lain</li>
+        <li>Rayakan pencapaian kecil setiap harinya</li>
+        <li>Maafkan dirimu atas kesalahan masa lalu</li>
+      </ul>
+      <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Ingat: self-love adalah <strong>praktik harian</strong>, bukan pencapaian satu kali. Mulai dari hal kecil, dan jadikan kebiasaan.</p>
+    `
+  },
+  cemas: {
+    icon: '💙',
+    tag: 'Kecemasan',
+    title: 'Mengelola Rasa Cemas Sehari-hari',
+    content: `
+      <p style="margin-bottom:14px">Rasa cemas adalah respons alami otak terhadap ancaman yang dipersepsikan. Dalam kadar normal, kecemasan justru membantu kita bersiap menghadapi tantangan. Namun kecemasan berlebihan bisa mengganggu kualitas hidup.</p>
+      <h6 style="font-weight:700;margin-bottom:8px">Tips mengelola kecemasan:</h6>
+      <ul style="padding-left:18px;margin-bottom:14px;color:var(--text-muted);font-size:0.9rem;line-height:1.8">
+        <li><strong>Teknik pernapasan 4-4-6</strong>: hirup 4 detik, tahan 4 detik, hembuskan 6 detik</li>
+        <li><strong>Grounding 5-4-3-2-1</strong>: fokus pada indera untuk kembali ke saat ini</li>
+        <li><strong>Tulis kecemasanmu</strong>: pisahkan yang bisa dikontrol dan tidak</li>
+        <li><strong>Batasi konsumsi berita</strong> yang memicu kecemasan</li>
+        <li><strong>Gerak fisik ringan</strong>: jalan 10 menit bisa sangat membantu</li>
+      </ul>
+      <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Jika kecemasan sudah mengganggu kehidupan sehari-hari secara signifikan, pertimbangkan untuk berkonsultasi dengan profesional kesehatan mental.</p>
+    `
+  }
+};
+
+function showArtikel(key) {
+  const data = ARTIKEL_DATA[key];
+  if (!data) return;
+  document.getElementById('modal-artikel-content').innerHTML = `
+    <div style="text-align:center;font-size:3rem;margin-bottom:16px">${data.icon}</div>
+    <div style="display:inline-block;background:var(--mint-light);color:var(--mint-dark);border-radius:99px;padding:3px 12px;font-size:0.75rem;font-weight:600;margin-bottom:12px">${data.tag}</div>
+    <h4 style="font-family:'Playfair Display',serif;font-weight:700;margin-bottom:20px;line-height:1.35">${data.title}</h4>
+    <div style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">${data.content}</div>
+    <div style="margin-top:24px;padding:16px;background:var(--mint-light);border-radius:var(--radius-md);font-size:0.83rem;color:var(--mint-dark)">
+      💡 Ingat: Artikel ini hanya bersifat informatif. Untuk kondisi yang serius, selalu konsultasikan dengan profesional kesehatan mental.
+    </div>
+  `;
+  openModal('modal-artikel');
+}
+
+// ──────────────────────────────────────────────────────────────
+// SCROLL REVEAL
+// ──────────────────────────────────────────────────────────────
+function initScrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('revealed'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+// ──────────────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  // Loading screen
+  setTimeout(() => {
+    document.getElementById('loading-screen').classList.add('hidden');
+
+    // Check existing session
+    const session = getSession();
+    if (session) {
+      const users = getUsers();
+      const user = users.find(u => u.email === session.email) || { nama: session.nama, email: session.email };
+      initApp(user);
+      showPage('page-app');
+    } else {
+      showPage('page-login');
+      loadRememberedEmail();
+    }
+
+    // Init scroll reveal after page is shown
+    setTimeout(initScrollReveal, 100);
+  }, 2000);
+});
+
+// Close modal on backdrop click
+document.getElementById('modal-artikel').addEventListener('click', function(e) {
+  if (e.target === this) closeModal('modal-artikel');
+});
+
+// Enter key support for auth forms
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const page = document.querySelector('.page.active');
+    if (page?.id === 'page-login') doLogin();
+    else if (page?.id === 'page-register') doRegister();
+  }
+});
+</script>
+</body>
+</html>
